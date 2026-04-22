@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Cinemas | CineReserve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <header>
+        <div class="logo">CINERESERVE</div>
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Movies</a>
+            <a href="{% url 'cinemas' %}">Cinemas</a>
+            <a href="{% url 'offers' %}">Offers</a>
+            <a href="{% url 'my_tickets' %}">My Tickets</a>
+        </nav>
+    </header>
+
+    <main class="container" style="padding-top: 120px;">
+        <h1 class="section-title">Premium Locations</h1>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px;">
+            <div class="glass" style="border-radius: 20px; overflow: hidden;">
+                <img src="https://images.unsplash.com/photo-1517604401157-538e99bf7173?q=80&w=2070&auto=format&fit=crop" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 20px;">
+                    <h3 style="margin-bottom: 10px;">Downtown IMAX</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.8rem;">123 Cinema Blvd, Tech City</p>
+                    <p style="margin-top: 15px; font-size: 0.8rem; color: var(--accent);">● 12 Screens | Laser Projection</p>
+                </div>
+            </div>
+            <div class="glass" style="border-radius: 20px; overflow: hidden;">
+                <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070&auto=format&fit=crop" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 20px;">
+                    <h3 style="margin-bottom: 10px;">Neon Plaza</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.8rem;">456 Night St, Cyber District</p>
+                    <p style="margin-top: 15px; font-size: 0.8rem; color: var(--accent);">● 8 Screens | Dolby Atmos</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        if (!localStorage.getItem('cineUser') && !window.location.href.includes('admin')) {
+            window.location.href = '{% url "login" %}';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineReserve | Ultra-Dark Movie Reservation</title>
+    <meta name="description" content="Premium movie seat reservation system with a modern ultra-dark interface.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">CINERESERVE</div>
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Movies</a>
+            <a href="{% url 'cinemas' %}">Cinemas</a>
+            <a href="{% url 'offers' %}">Offers</a>
+            <a href="{% url 'my_tickets' %}">My Tickets</a>
+        </nav>
+        <div id="auth-section">
+            <button class="auth-btn" onclick="openModal('auth-modal')">Sign In</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" style="background: linear-gradient(to right, rgba(10,10,11,1) 30%, rgba(10,10,11,0.2) 100%), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070&auto=format&fit=crop') center/cover;">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Experience Cinema in Pure Darkness</h1>
+                <p>Reserve your seats for the latest blockbusters with our premium, high-fidelity booking system.</p>
+                <button class="auth-btn" style="font-size: 1.1rem; padding: 15px 40px;">Explore Movies</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+        <h2 class="section-title">Now Showing</h2>
+        <div id="movie-grid" class="movie-grid">
+            {% for movie in movies %}
+            <div class="movie-card glass">
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" loading="lazy">
+                <div class="movie-info">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <h3 class="movie-title">{{ movie.title }}</h3>
+                        <span style="background: var(--accent); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 800;">IMAX</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 15px;">{{ movie.genre }} • {{ movie.rating }} Rating</p>
+                    <button class="reserve-btn" onclick="initBooking({{ movie.id }}, '{{ movie.title }}', '{{ movie.price }}', '{{ movie.cinema }}', '{{ movie.time }}')">Reserve Now</button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                <p style="color: var(--text-secondary);">No movies available. Please add some in the <a href="/admin" style="color: var(--accent);">Admin Panel</a>.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-content glass">
+            <button class="close-modal" onclick="closeModal('auth-modal')">&times;</button>
+            <div id="auth-container" style="max-width: 400px; margin: 0 auto;">
+                <h2 style="margin-bottom: 20px; text-align: center;">Welcome Back</h2>
+                <form id="login-form" onsubmit="handleAuth(event)">
+                    <div style="margin-bottom: 20px;">
+                        <input type="email" placeholder="Email Address" required style="width:100%; padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <input type="password" placeholder="Password" required style="width:100%; padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white;">
+                    </div>
+                    <button type="submit" class="auth-btn" style="width: 100%;">Sign In</button>
+                </form>
+                <p style="margin-top: 20px; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    Don't have an account? <a href="#" style="color: var(--accent);">Sign Up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal-overlay">
+        <div class="modal-content glass">
+            <button class="close-modal" onclick="closeModal('booking-modal')">&times;</button>
+            <div class="seating-container">
+                <h2 id="booking-movie-title" style="margin-bottom: 10px;">Select Your Seats</h2>
+                <p id="booking-movie-info" style="color: var(--text-secondary); margin-bottom: 30px;">Cinema 4 • 8:30 PM</p>
+                
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-box" style="background: var(--available-seat);"></div> Available</div>
+                    <div class="legend-item"><div class="legend-box" style="background: var(--accent);"></div> Selected</div>
+                    <div class="legend-item"><div class="legend-box" style="background: var(--sold-seat);"></div> Sold</div>
+                </div>
+
+                <div class="screen"></div>
+                
+                <div id="seats-grid" class="seats-grid"></div>
+
+                <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                    <div>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">Selected Seats: <span id="selected-count" style="color: white; font-weight: 600;">0</span></p>
+                        <p style="font-size: 1.2rem; font-weight: 800;">Total: $<span id="total-price">0</span></p>
+                    </div>
+                    <button id="confirm-booking" class="auth-btn" onclick="confirmBooking()" disabled>Confirm Reservation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div id="ticket-modal" class="modal-overlay">
+        <div class="modal-content glass" style="max-width: 500px;">
+            <button class="close-modal" onclick="closeModal('ticket-modal')">&times;</button>
+            <div id="ticket-container"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="padding: 60px 0; border-top: 1px solid var(--glass-border); margin-top: 100px; text-align: center;">
+        <div class="logo" style="margin-bottom: 20px;">CINERESERVE</div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">&copy; 2026 CineReserve. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Security check: Redirect to login if not authenticated
+        if (!localStorage.getItem('cineUser') && !window.location.href.includes('admin')) {
+            window.location.href = '{% url "login" %}';
+        }
+    </script>
+    <script src="{% static 'js/auth.js' %}"></script>
+    <script src="{% static 'js/booking.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

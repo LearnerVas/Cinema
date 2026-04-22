@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CineReserve Gateway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <style>
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1a1a1c 0%, #0a0a0b 100%);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 50px;
+            text-align: center;
+        }
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.3);
+            color: white;
+            outline: none;
+        }
+        .login-input:focus {
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card glass" style="border-radius: 30px;">
+        <div class="logo" style="margin-bottom: 40px; font-size: 2rem;">CINERESERVE</div>
+        <h2 style="margin-bottom: 30px; font-weight: 400; color: var(--text-secondary);">System Access</h2>
+        
+        <form id="gateway-form" onsubmit="handleGateway(event)">
+            {% csrf_token %}
+            <input type="text" id="username" placeholder="Username" class="login-input" required>
+            <input type="password" id="password" placeholder="Password" class="login-input" required>
+            <button type="submit" class="auth-btn" style="width: 100%; padding: 15px;">Enter System</button>
+        </form>
+        
+        <p style="margin-top: 30px; font-size: 0.8rem; color: #444;">
+            Admin: admin/admin | User: any credentials
+        </p>
+    </div>
+
+    <script>
+        function handleGateway(event) {
+            event.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (user === 'admin' && pass === 'admin') {
+                // Redirect to actual Django Admin login
+                window.location.href = '/admin/';
+            } else {
+                // Mock user login - save to localStorage and go home
+                localStorage.setItem('cineUser', JSON.stringify({
+                    name: user.charAt(0).toUpperCase() + user.slice(1),
+                    email: user + '@example.com'
+                }));
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>
